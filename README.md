@@ -1,100 +1,133 @@
-# D683 Advanced AI and ML: Online Shopper Purchase Prediction
+# Shade Triage
 
-This project predicts whether an online shopping session ends in a purchase, using the UCI Online Shoppers Purchasing Intention dataset. It compares Logistic Regression, Random Forest, and Gradient Boosting against an always-"no purchase" baseline, using purchase-class F1 as the main metric.
+**An NLP project that identifies why a foundation shade didn't match, using real customer reviews.**
 
-## Requirements
+Buying foundation online is hard because you can't try the shade first. Reviews often explain what went wrong ("pulled orange," "way too dark," "looked gray on me"), but there are thousands of them. I built a system that reads a review and answers four questions:
 
-**Software**
-- Python 3.8.10 (Python 3.8 or later)
-- Git
-- Libraries and exact versions listed in `requirements.txt` (pandas, NumPy, scikit-learn, SciPy, matplotlib, seaborn, joblib)
-- Developed in Visual Studio Code with its integrated terminal
+- Is the review about the foundation's shade?
+- Was it too light, too dark, or a good match?
+- Was the undertone too warm (orange or yellow), too cool (pink or red), ashy (gray), or a good match?
+- Did it oxidize (change color after a few hours)?
 
-**Hardware**
-- Developed on a MacBook Air, Apple M1 chip, 8 GB RAM, macOS
-- No GPU required. The full pipeline runs in about 10 to 15 minutes, most of it hyperparameter tuning.
-
-## Instructions to run the application
-
-### 1. Clone the repository and switch to the dev branch
-
-```
-git clone https://gitlab.com/wgu-gitlab-environment/student-repos/samirasindha/d683-advanced-ai-and-ml.git
-cd d683-advanced-ai-and-ml
-git checkout dev
-```
-
-### 2. Create a virtual environment and install the requirements
-
-```
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-On Windows, activate the environment with `.venv\Scripts\activate` instead.
-
-### 3. Check the dataset
-
-The dataset is included at `data/raw/online_shoppers_intention.csv`. If it is missing, download it from the UCI Machine Learning Repository (CC BY 4.0) and place it in `data/raw/`:
-https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset
-
-### 4. Run the application
-
-All commands are run from the `src` folder:
-
-```
-cd src
-python3 main.py
-```
-
-`main.py` runs every step in order. Each step can also be run on its own, in this order:
-
-| Step | Command | What it does |
-| --- | --- | --- |
-| Data check | `python3 preprocessing.py` | Loads the data and prints row count, missing values, duplicates, and purchase rate |
-| 1. Preprocess | `python3 export_preprocessed.py` | Imputes missing values, scales numeric features, one-hot encodes categorical features, and saves the processed training and test sets to `data/processed/` |
-| 2. Train | `python3 train_models.py` | Trains Logistic Regression, Random Forest, and Gradient Boosting and saves them to `outputs/models/` |
-| 3. Evaluate | `python3 evaluate.py` | Scores all models on the held-out test set with accuracy, precision, recall, and F1 |
-| 4. Cross-validate | `python3 baseline_cv.py` | Stratified 5-fold cross-validation on the training set, with and without PageValues |
-| 5. Tune | `python3 tune_model.py` | Tunes Random Forest and Gradient Boosting with RandomizedSearchCV and saves the best as the final model |
-| 6. Evaluate again | `python3 evaluate.py` | Adds the tuned final model to the test set results |
-
-## Project structure
-
-```
-data/raw/                      original dataset
-data/processed/                preprocessed training and test sets
-src/
-  config.py                    paths, column groups, and settings
-  preprocessing.py             loading, cleaning, stratified split, preprocessing pipeline
-  export_preprocessed.py       saves the preprocessed dataset
-  models.py                    model definitions and scoring
-  train_models.py              trains and saves the three models
-  evaluate.py                  test set evaluation and charts
-  baseline_cv.py               cross-validation comparison
-  tune_model.py                hyperparameter tuning
-  main.py                      runs all steps in order
-outputs/                       results, saved models, and figures
-```
-
-## Outputs
-
-- `data/processed/train_preprocessed.csv`, `data/processed/test_preprocessed.csv`
-- `outputs/models/*.joblib`
-- `outputs/test_results.csv`, `outputs/classification_report.txt`
-- `outputs/baseline_cv_results.csv`, `outputs/tuning_results.csv`
-- `outputs/figures/confusion_matrix_<model>.png`, `outputs/figures/test_metrics_comparison.png`, `outputs/figures/cv_f1_comparison.png`
+I built and compared three approaches: **keyword rules**, a **zero-shot model**, and a **fine-tuned model**, and evaluated all three on reviews I labeled by hand.
 
 ## Results
 
-**Cross-validation (training set, 5 folds, purchase-class F1):** With PageValues, Logistic Regression scored 0.617, Random Forest 0.612, and Gradient Boosting 0.658. Without PageValues, scores dropped to 0.397, 0.135, and 0.112, showing the models depend heavily on this feature. PageValues was kept in the final model.
+Main test set: 400 hand-labeled reviews from 186 products that weren't used in training or tuning.
 
-**Hyperparameter tuning (RandomizedSearchCV, 25 iterations):** Random Forest improved from 0.612 to 0.687 cross-validated F1. Gradient Boosting improved slightly, from 0.658 to 0.660. The tuned Random Forest was selected as the final model based on cross-validation, before the test set was used.
+| Metric | Keyword rules | Zero-shot | Fine-tuned |
+| --- | --- | --- | --- |
+| **Undertone macro F1** (primary) | 0.429 | 0.394 | **0.462** |
+| Depth macro F1 | 0.619 | 0.591 | **0.688** |
+| "Too warm" complaints caught | 8 of 38 | 2 of 38 | **27 of 38** |
+| "Good match" F1 | 0.631 | 0.793 | **0.802** |
+| Shade relevance F1 | 0.746 | **0.922** | 0.865 |
+| "Too cool" caught | **2 of 7** | 0 of 7 | 0 of 7 |
+| "Ashy" caught | **2 of 4** | **2 of 4** | 0 of 4 |
+| Oxidation F1 | **0.636** | 0.211 | 0.286 |
 
-**Final test set evaluation:** The tuned Random Forest reached an F1 score of 0.662 on the purchase class (precision 0.636, recall 0.691, accuracy 0.891), meeting the project goal of at least 0.60. The always-"no purchase" baseline scored 0.845 accuracy but 0.000 F1, which shows why accuracy alone is misleading on this imbalanced dataset.
+Fine-tuning on 570 labeled examples raised "too warm" detection from **21% to 71%** and gave the best depth and undertone scores. No model reached my target of 0.529 undertone macro F1, and all three struggled with the rarest complaints (too cool and ashy).
+
+On a separate set of 150 reviews chosen for rare complaints, the keyword and zero-shot models (0.407 each) beat the fine-tuned model (0.369), which never predicted "ashy." It only had 10 ashy training examples.
+
+## Why it's harder than it looks
+
+Color words often aren't complaints about the product:
+
+- "I have **yellow** undertones" describes the person's skin.
+- "Other foundations look **orange** on me" is about other products.
+- "It didn't **oxidize**" is the absence of a problem.
+- "The box has a **pink** tint" is about packaging.
+
+A useful model has to understand context, not just spot color words.
+
+## How I built it
+
+**Data.** I used the [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/) dataset (Beauty and Personal Care, about 24 million reviews). Because it was too big for my laptop, I streamed it, kept foundation reviews that mention shade, joined product categories to remove non-foundations (brushes, primers, mixing pigments, nail products), and cleaned the text. That gave me **2,836 reviews from 911 products**.
+
+**Labeling.** I hand-labeled **647 reviews** with a small terminal tool: 97 for development, 400 for the main test, and 150 for a rare-complaint supplement. Ambiguous cases turned into **12 written labeling rules** (for example, "describing your own skin isn't a shade judgment"). A consistency check later caught **126 labels** I'd applied inconsistently, which I fixed and documented.
+
+**Rare complaints.** My first test set had only 4 ashy and 7 too-cool reviews. To find more, I streamed another 12.8 million reviews. Candidate pink, cool or ashy complaints showed up in only about **1 of every 8,500** beauty reviews.
+
+**Fair evaluation.**
+- Split data **by product**, so a model can't score well by recognizing a specific foundation.
+- Wrote my rules, metric and target in [`CONTRACT.md`](CONTRACT.md) before running any model, and logged every later change.
+- Tuned only on the development set. The test set can only be scored with a `--final` flag, and every final run is logged.
+- Committed each model to Git **before** testing it.
+- Used **macro F1** so rare complaints count as much as common ones, with 95% bootstrap confidence intervals.
+
+## The three approaches
+
+**1. Keyword rules** (`baseline.py`). Phrases like "too orange" and "pulls pink," plus guards that skip negations ("not too pink") and other products ("some makeup looks orange").
+
+**2. Zero-shot model** (`zeroshot.py`). A pretrained [DeBERTa model](https://huggingface.co/MoritzLaurer/deberta-v3-base-zeroshot-v2.0) that scores statements like "This text complains that the foundation looks ashy or gray," with no training on my labels. I scored each sentence separately so complaints buried in long reviews still counted.
+
+**3. Fine-tuned model** (`finetuned.py`, `train_finetune.py`). The same DeBERTa encoder with four output heads, trained on 570 reviews and weighted toward rare classes.
+
+**Problems I solved along the way:**
+- **Out of memory on my M1 MacBook Air:** fixed with smaller batches, shorter inputs, and gradient checkpointing.
+- **Training loss became NaN after one step:** I wrote a diagnostic script and found the model was loading in half precision, where the optimizer's tiny safety constant rounds to zero. Loading it in full precision fixed it.
+
+## What I learned
+
+- **Each approach fails differently.** Keywords miss varied phrasing. The zero-shot model recognized shade talk well but was too cautious about complaints. Fine-tuning fixed the most common complaint but couldn't learn classes it had barely seen.
+- **Training data mattered more than clever tuning.** 570 examples did more than all my zero-shot prompt and threshold changes.
+- **Class weighting can't replace data.** With only 10 ashy examples, the model never learned that class.
+- **Small dev sets mislead.** The zero-shot model had the *best* development score (0.565) and the *worst* test score (0.394).
+- **"Too warm" was the most common complaint:** 38 of 49 undertone complaints in the main test set.
 
 ## Limitations
 
-PageValues is derived from page values tied to e-commerce transactions, so it may not be fully available early in a live visit. Because performance drops sharply without it, these results describe how well purchases can be predicted from full-session summaries. Using the model during a live visit would require testing with only the information available at that point.
+- **I built the fine-tuned model after seeing the first two models' test results.** I still trained it on separate data, tuned it on dev, and tested it once, but that decision was influenced by the earlier results.
+- **Training labels were AI-generated.** Claude labeled the 570 training reviews using my rules, so some may be wrong. Every evaluation label is mine.
+- **One labeler.** I labeled everything myself, and a planned 50-review consistency recheck isn't done yet.
+- **Few rare examples.** Even combined, the test sets have only 21 too-cool and 28 ashy reviews.
+- **English Amazon reviews only.**
+- The repository is private until I confirm whether the review text can be redistributed.
+
+## Q&A
+
+**Why not just use ChatGPT?**
+My goal was to learn how different NLP approaches compare, from simple rules to a model I trained myself. Small models also run free on a laptop. Comparing against a large language model on the same test set would be a good next step.
+
+**Did building the third model after seeing test results affect the experiment?**
+Yes, and that's why it's listed as a limitation. I didn't train or tune on the test set, though: the model was trained on separate data, tuned on dev, committed to Git, and tested once.
+
+**Isn't using AI labels circular?**
+It would be if AI labeled the *test* set, because I'd be grading one AI against another. That's why every development and evaluation label is mine. The AI labels were only used for training.
+
+**Why macro F1 instead of accuracy?**
+Most reviews are "good match" or "not mentioned." A model could get high accuracy by predicting only those and catching zero complaints. Macro F1 weights every class equally.
+
+**What was the hardest part?**
+Writing labeling rules I could apply consistently across 647 reviews. Deciding whether things like "looks natural" or "I had trouble picking a shade" count as shade judgments took more thought than the code.
+
+## Next steps
+
+- Label 100 to 200 more too-cool and ashy reviews and retrain.
+- Combine the zero-shot model's relevance detection with the fine-tuned model's complaint detection.
+- Compare against a large language model on the same test set.
+- Build a small demo: paste a review, get the four labels.
+
+**Full details** (data pipeline, all 12 labeling rules, every experiment and the complete results) are in [`REPORT.md`](REPORT.md).
+
+## Run it
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install datasets pandas torch transformers sentencepiece protobuf huggingface_hub
+
+python evaluate.py baseline dev              # score a model on the dev set
+caffeinate -i python train_finetune.py       # train the fine-tuned model (~1 hour on an M1)
+python evaluate.py finetuned test --final    # final test run (logged)
+```
+
+The fine-tuned weights (~0.75 GB) aren't in the repo. Running `train_finetune.py` recreates them.
+
+## Credits
+
+- **Data:** Hou et al. (2024), *Bridging Language and Items for Retrieval and Recommendation*, arXiv:2403.03952 ([Amazon Reviews 2023](https://amazon-reviews-2023.github.io/)).
+- **Model:** [MoritzLaurer/deberta-v3-base-zeroshot-v2.0](https://huggingface.co/MoritzLaurer/deberta-v3-base-zeroshot-v2.0) (MIT license).
+- **AI assistance:** Claude (Anthropic) helped generate training labels from my written rules. All evaluation labels are mine.
+
+**Author:** Samira Sindha · [LinkedIn](https://www.linkedin.com/in/samirasindha/)

@@ -3,7 +3,7 @@
 Model: MoritzLaurer/deberta-v3-base-zeroshot-v2.0 (MIT, 184M params).
 It scores how strongly a review supports each statement below (0 to 1).
 Cutoffs are tuned on DEV only (tune_zeroshot.py) and saved to
-results/zs_thresholds.json. Scores are cached in results/zs_cache.jsonl as they
+results/zs_thresholds.json. Scores are cached in results/private/zs_cache.jsonl as they
 are computed, so a stopped run loses nothing.
 """
 import hashlib
@@ -12,7 +12,7 @@ import os
 import re
 
 MODEL = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"
-CACHE = "results/zs_cache.jsonl"
+CACHE = "results/private/zs_cache.jsonl"
 THRESHOLDS_FILE = "results/zs_thresholds.json"
 
 HYPOTHESES = {
