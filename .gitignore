@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.tmp
+.DS_Store
+models/
+
+data/*
+!data/release/
+results/private/

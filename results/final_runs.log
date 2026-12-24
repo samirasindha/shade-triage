@@ -1,0 +1,6 @@
+2026-12-14T23:13:53  baseline  test  undertone_macro_f1=0.429
+2026-12-14T23:13:54  baseline  rare  undertone_macro_f1=0.407
+2026-12-14T23:55:35  zeroshot  test  undertone_macro_f1=0.394
+2026-12-15T00:05:18  zeroshot  rare  undertone_macro_f1=0.407
+2026-12-19T22:32:19  finetuned  test  undertone_macro_f1=0.462
+2026-12-19T22:32:55  finetuned  rare  undertone_macro_f1=0.369
