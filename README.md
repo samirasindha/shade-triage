@@ -131,3 +131,13 @@ The fine-tuned weights (~0.75 GB) aren't in the repo. Running `train_finetune.py
 - **AI assistance:** Claude (Anthropic) helped generate training labels from my written rules. All evaluation labels are mine.
 
 **Author:** Samira Sindha · [LinkedIn](https://www.linkedin.com/in/samirasindha/)
+
+## Data
+
+The review text isn't in this repo. The reviews come from Amazon Reviews 2023 (McAuley Lab), and I don't have the rights to redistribute them. `data/release/` has every label plus a fingerprint (SHA-256 hash) of each review's text instead. To get the full text back:
+
+```
+python rebuild_data.py --out data/rebuilt
+```
+
+This streams the Beauty_and_Personal_Care reviews from Hugging Face and matches each one by its fingerprint. It takes about 20 minutes and recovers all 2,986 reviews exactly.
