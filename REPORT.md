@@ -690,3 +690,13 @@ Hou, Y., Li, J., He, Z., Yan, A., Chen, X., & McAuley, J. (2024). *Bridging Lang
 Claude (Anthropic) was used to assist with generating training labels based on my written labeling rules. All development and evaluation labels were manually created by me.
 
 **Author:** Samira Sindha · [LinkedIn](https://www.linkedin.com/in/samirasindha/)
+
+## Label consistency check
+
+To see how reliable my own labels are, I relabeled 50 random test reviews (seed 2026) on Dec 31 without looking at my original answers, about two and a half weeks after the first pass. Relevance, depth and oxidizes agreed on 48, 49 and 50 of 50 (Cohen's kappa 0.83, 0.97 and 1.00).
+
+Undertone looked worse at first: 37 of 50 (kappa 0.47). But all 13 disagreements were the same thing. Each was a review that says the color matches in general, which rule 1 counts as undertone good, and this time I labeled it not mentioned. After applying rule 1 the same way it was applied to the originals, undertone agreed on 50 of 50. Compared with my original labels from before the rule 1 fix, it agreed on 49 of 50. So my instinct is consistent, and rule 1 is a convention I have to apply on purpose rather than one I follow naturally.
+
+The other two disagreements were relevance calls. On one (a review that only says "I mix two shades"), the original "not relevant" follows rule 3 and the new label was my mistake. On the other, the original label was wrong: the reviewer says the kit's foundation is too light and she would need it three shades darker, so it should be relevant and too light. I left the official test labels unchanged, because they were frozen before the models were scored, but this gives a rough idea of the label noise: about 1 clear error in 50 reviews.
+
+The numbers are in `results/recheck.json`.

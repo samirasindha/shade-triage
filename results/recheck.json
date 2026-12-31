@@ -1,0 +1,72 @@
+{
+  "set": "50 random test reviews (seed 2026), relabeled blind on 2026-12-31",
+  "note": "blank labels on not-relevant rows count as not_mentioned / no",
+  "views": {
+    "A: new labels as typed vs final labels": {
+      "relevant": {
+        "agree": 48,
+        "n": 50,
+        "kappa": 0.834
+      },
+      "depth": {
+        "agree": 49,
+        "n": 50,
+        "kappa": 0.972
+      },
+      "undertone": {
+        "agree": 37,
+        "n": 50,
+        "kappa": 0.473
+      },
+      "oxidizes": {
+        "agree": 50,
+        "n": 50,
+        "kappa": 1.0
+      }
+    },
+    "B: rule 1 applied to new labels vs final labels": {
+      "relevant": {
+        "agree": 48,
+        "n": 50,
+        "kappa": 0.834
+      },
+      "depth": {
+        "agree": 49,
+        "n": 50,
+        "kappa": 0.972
+      },
+      "undertone": {
+        "agree": 50,
+        "n": 50,
+        "kappa": 1.0
+      },
+      "oxidizes": {
+        "agree": 50,
+        "n": 50,
+        "kappa": 1.0
+      }
+    },
+    "C: new labels vs original labels before the rule 1 fix": {
+      "relevant": {
+        "agree": 48,
+        "n": 50,
+        "kappa": 0.834
+      },
+      "depth": {
+        "agree": 49,
+        "n": 50,
+        "kappa": 0.972
+      },
+      "undertone": {
+        "agree": 49,
+        "n": 50,
+        "kappa": 0.938
+      },
+      "oxidizes": {
+        "agree": 50,
+        "n": 50,
+        "kappa": 1.0
+      }
+    }
+  }
+}
