@@ -80,6 +80,14 @@ Public GitHub repo, dataset card, evaluation script, confusion matrices, baselin
 - 2026-12-13: The main test set had only 4 ashy and 7 too cool. Built a rare-class supplement: streamed about 12.8 million more Amazon reviews for pink, cool, ashy and chalky words, kept only foundation products not in any split, max 3 reviews per product. Pink/cool/ashy complaint candidates appeared in about 1 of every 8,500 reviews.
 - 2026-12-14: Labeled all 150 supplement reviews (140 new products, zero overlap). Undertone: ashy 24, too cool 14, too warm 12. Results are reported on the main test set and the supplement SEPARATELY, because the supplement was deliberately selected for rare classes.
 
+- Metrics clarified: undertone macro F1 is the average over all 5 classes. Depth, undertone and oxidizes are scored only on reviews whose gold label is relevant; if a model says not relevant, that counts as not mentioned (or no for oxidizes). 95% confidence intervals use 1,000 bootstrap resamples (seed 0).
+- Keyword baseline: tightened on dev only (narrower negation window, skin-description phrases removed, other-products guard added), then frozen before testing.
+- Zero-shot: MoritzLaurer/deberta-v3-base-zeroshot-v2.0. Hypothesis wording was chosen on handmade example sentences, not on dev. Each review is scored on the whole text and on each sentence, taking the highest score. Cutoffs were tuned on dev, except the oxidizes cutoff: the tuner picked 0.1 based on a single dev example, so it was reset to 0.5 before testing. Frozen before testing.
+- Fine-tuning added AFTER the first test run of the keyword and zero-shot models. Training data: 570 training-split reviews labeled by Claude (silver labels, used only for training and never for scoring). Model: shared DeBERTa encoder from the zero-shot checkpoint, 4 linear heads, mean pooling, class-weighted losses. Round 1 reached dev undertone 0.379. Round 2 (10 epochs, lr 3e-5, inverse-frequency class weights) was chosen on dev only, and the code was committed (3a12b43) before training and before the single final test run. The checkpoint is stored in fp16 and had to be loaded as fp32, because training in fp16 produced NaN losses.
+- Result: no model reached the 0.529 target on the main test set.
+- 2026-12-24: Repo made public. Review text removed from the repo and history; data/release/ holds labels and SHA-256 hashes of the review text instead.
+- 2026-12-28: rebuild_data.py verified. It recovers all 2,986 reviews from Amazon Reviews 2023, and every split matches the original text exactly.
+
 ## Reporting plan
 - Main test set (400, random within test products): primary metric and all secondary metrics.
 - Rare supplement (150, keyword-selected): per-class precision and recall for ashy and too cool, plus how often the keywords that selected a review were false alarms.
